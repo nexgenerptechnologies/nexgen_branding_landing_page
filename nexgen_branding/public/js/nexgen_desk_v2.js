@@ -16,6 +16,9 @@
         "System Health",
         "NexGen Support",
         "ERPNext Support",
+        "Edit Sidebar",
+        "Manage Dock",
+        "Manage Docs",
     ]);
 
     function applyBrandTitle(text) {
@@ -80,13 +83,36 @@
         }
     }
 
+    function patchAppLabels() {
+        // Lightweight targeted rename only on app-icon labels & desktop cards (no full-DOM scan)
+        const labelSelectors = [
+            ".app-title",
+            ".desktop-icon-label",
+            ".icon-title",
+            ".app-name",
+            ".apps-container span",
+            ".apps-container p",
+            ".desktop-container span",
+            ".desktop-container p",
+            ".app-switcher-item",
+        ].join(", ");
+
+        document.querySelectorAll(labelSelectors).forEach((el) => {
+            if (el.children.length === 0 && el.textContent && el.textContent.includes("ERPNext")) {
+                el.textContent = applyBrandTitle(el.textContent);
+            }
+        });
+    }
+
     function hideUserDropdownItems() {
         // Only inspect open dropdown/menu items (a handful of nodes, <0.1ms)
         const selectors = [
             ".dropdown-navbar-user .dropdown-item",
             ".dropdown-navbar-user li",
-            ".dropdown-menu.show .dropdown-item",
-            ".dropdown-menu.show li",
+            ".dropdown-menu .dropdown-item",
+            ".dropdown-menu li",
+            ".dropdown-menu button",
+            ".dropdown-menu a",
             '[role="menu"] [role="menuitem"]',
             '[role="menu"] a',
             '[role="menu"] button',
@@ -95,7 +121,7 @@
         document.querySelectorAll(selectors).forEach((el) => {
             const text = (el.textContent || "").trim();
             if (HIDDEN_USER_MENU_LABELS.has(text)) {
-                const row = el.closest("li") || el;
+                const row = el.closest("li") || el.closest('[role="menuitem"]') || el;
                 row.style.setProperty("display", "none", "important");
             }
         });
@@ -104,17 +130,19 @@
     function init() {
         patchBoot();
         patchTitle();
+        patchAppLabels();
 
-        // Hide unwanted menu items only when a dropdown/avatar button is clicked
+        // Hide unwanted menu items only when a dropdown/avatar/sidebar button is clicked
         document.addEventListener(
             "click",
             (e) => {
                 if (
                     e.target.closest(
-                        ".dropdown-toggle, .avatar, [data-toggle='dropdown'], [aria-haspopup='menu'], header button, .navbar button"
+                        "button, .avatar, [role='button'], [data-toggle='dropdown'], [aria-haspopup='menu'], .dropdown-toggle"
                     )
                 ) {
                     setTimeout(hideUserDropdownItems, 10);
+                    setTimeout(hideUserDropdownItems, 60);
                 }
             },
             true
@@ -124,11 +152,22 @@
             frappe.ready(() => {
                 patchBoot();
                 patchTitle();
+                patchAppLabels();
             });
             if (frappe.router && frappe.router.on) {
-                frappe.router.on("change", () => setTimeout(patchTitle, 50));
+                frappe.router.on("change", () => {
+                    setTimeout(() => {
+                        patchTitle();
+                        patchAppLabels();
+                    }, 50);
+                });
             }
-            $(document).on("page-change", () => setTimeout(patchTitle, 50));
+            $(document).on("page-change", () => {
+                setTimeout(() => {
+                    patchTitle();
+                    patchAppLabels();
+                }, 50);
+            });
         }
     }
 
