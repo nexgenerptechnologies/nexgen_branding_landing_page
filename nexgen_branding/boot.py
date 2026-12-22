@@ -31,7 +31,7 @@ APP_BRAND_MAP = {
     },
 }
 
-LOGO_URL      = "/assets/nexgen_branding/images/nexgen_logo.svg"
+LOGO_URL      = "/assets/nexgen_branding/images/nexgen_logo_512x512.png"
 FAVICON_URL   = "/assets/nexgen_branding/images/nexgen_favicon.ico"
 DEFAULT_TITLE = "NexGen ERP"
 
@@ -77,7 +77,7 @@ def boot_session(bootinfo):
             for key, brand in APP_BRAND_MAP.items():
                 if key in original_title or key in (app.get("name") or "").lower():
                     app["title"] = brand["title"]
-                    app["logo"]  = effective_logo
+                    app["logo"]  = LOGO_URL
 
     if hasattr(bootinfo, "sidebar_pages"):
         _patch_sidebar(bootinfo.sidebar_pages)

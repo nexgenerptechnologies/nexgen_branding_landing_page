@@ -3,16 +3,20 @@
    Compatible with Frappe v15 & v16
    ================================================================ */
 
-/* ── 1. Hide default Frappe / ERPNext logos (respects Navbar Settings Application Logo) ── */
+/* ── 1. Hide default Frappe logos & replace ERPNext E icon with 512x512 logo ── */
 .frappe-logo,
-.erpnext-logo,
 img[src*="frappe-logo"],
-img[src*="erpnext-logo"],
 img[src*="frappe_logo"],
-img[src*="erpnext_logo"],
-img[src*="/assets/frappe/images/frappe-logo"],
-img[src*="/assets/erpnext/images/erpnext-logo"] {
+img[src*="/assets/frappe/images/frappe-logo"] {
     display: none !important;
+}
+
+img[src*="erpnext-logo"],
+img[src*="erpnext_logo"],
+img[src*="/assets/erpnext/images/erpnext-logo"] {
+    content: url("/assets/nexgen_branding/images/nexgen_logo_512x512.png") !important;
+    object-fit: cover !important;
+    border-radius: 12px !important;
 }
 
 /* ── 3. Hide "Powered by Frappe" footer ──────────────────────── */
@@ -53,7 +57,9 @@ footer .frappe-brand,
 .app-switcher-item img[src*="erpnext"],
 .app-logo[src*="frappe"],
 .app-logo[src*="erpnext"] {
-    content: url("/assets/nexgen_branding/images/nexgen_logo.svg") !important;
+    content: url("/assets/nexgen_branding/images/nexgen_logo_512x512.png") !important;
+    object-fit: cover !important;
+    border-radius: 12px !important;
 }
 
 /* ── 7. Splash / Loading screen ──────────────────────────────── */

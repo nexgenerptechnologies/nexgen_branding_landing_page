@@ -39,9 +39,10 @@
         if (!window.frappe || !frappe.boot) return;
 
         const brand = getPrimaryBrand();
-        const logoUrl = frappe.boot.app_logo_url || "/assets/nexgen_branding/images/nexgen_logo.svg";
+        const navbarLogo = frappe.boot.app_logo_url || "/assets/nexgen_branding/images/nexgen_logo_512x512.png";
+        const appIconLogo = "/assets/nexgen_branding/images/nexgen_logo_512x512.png";
 
-        frappe.boot.app_logo_url = logoUrl;
+        frappe.boot.app_logo_url = navbarLogo;
         frappe.boot.app_name = brand;
         frappe.boot.app_title = brand;
         frappe.boot.brand_html = brand;
@@ -56,13 +57,13 @@
                 const n = (app.name || "").toLowerCase();
                 if (n.includes("erpnext")) {
                     app.title = "NexGen ERP";
-                    app.logo = logoUrl;
+                    app.logo = appIconLogo;
                 } else if (n.includes("crm")) {
                     app.title = "NexGen CRM";
-                    app.logo = logoUrl;
+                    app.logo = appIconLogo;
                 } else if (n.includes("hrms")) {
                     app.title = "NexGen HRMS";
-                    app.logo = logoUrl;
+                    app.logo = appIconLogo;
                 } else if (n.includes("frappe")) {
                     app.title = applyBrandTitle(app.title || "");
                 }
