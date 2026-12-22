@@ -79,17 +79,17 @@ def boot_session(bootinfo):
                     app["title"] = brand["title"]
                     app["logo"]  = LOGO_URL
 
-    # Rename ERPNext in Frappe v16 desktop_icons / app_data if present
-    for key_attr in ("desktop_icons", "app_data"):
+    # Rename ERPNext in Frappe v16 desktop_icons / app_data / apps_data if present
+    for key_attr in ("desktop_icons", "app_data", "apps_data"):
         items = getattr(bootinfo, key_attr, None)
-        if isinstance(items, list):
-            for item in items:
-                if not isinstance(item, dict):
-                    continue
-                for field in ("label", "title", "module_name", "app"):
-                    val = item.get(field)
-                    if isinstance(val, str) and "ERPNext" in val:
-                        item[field] = val.replace("ERPNext", "NexGen ERP")
+        iter_items = items.values() if isinstance(items, dict) else (items if isinstance(items, list) else [])
+        for item in iter_items:
+            if not isinstance(item, dict):
+                continue
+            for field in ("label", "title", "app_title", "module_name", "app"):
+                val = item.get(field)
+                if isinstance(val, str) and "ERPNext" in val:
+                    item[field] = val.replace("ERPNext", "NexGen ERP")
 
     if hasattr(bootinfo, "sidebar_pages"):
         _patch_sidebar(bootinfo.sidebar_pages)

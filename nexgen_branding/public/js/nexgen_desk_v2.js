@@ -84,24 +84,26 @@
     }
 
     function patchAppLabels() {
-        // Lightweight targeted rename only on app-icon labels & desktop cards (no full-DOM scan)
-        const labelSelectors = [
-            ".app-title",
-            ".desktop-icon-label",
-            ".icon-title",
-            ".app-name",
-            ".apps-container span",
-            ".apps-container p",
-            ".desktop-container span",
-            ".desktop-container p",
-            ".app-switcher-item",
-        ].join(", ");
+        // Only run on the lightweight /desk or /apps home screen (or small switcher), never on heavy forms/lists
+        const path = (window.location.pathname || "").replace(/\/+$/, "");
+        const isHome = path === "/desk" || path === "/apps" || path === "";
+        if (!isHome) return;
 
-        document.querySelectorAll(labelSelectors).forEach((el) => {
-            if (el.children.length === 0 && el.textContent && el.textContent.includes("ERPNext")) {
-                el.textContent = applyBrandTitle(el.textContent);
+        const container = document.querySelector(".layout-main-section, main, #page-desktop") || document.body;
+        if (!container) return;
+
+        container.querySelectorAll("span, p, div, a").forEach((el) => {
+            if (el.children.length === 0 && el.textContent) {
+                const trimmed = el.textContent.trim();
+                if (trimmed === "ERPNext" || trimmed === "Frappe CRM" || trimmed === "Frappe HRMS") {
+                    el.textContent = applyBrandTitle(trimmed);
+                }
             }
         });
+    }
+
+    function scheduleHomeLabelPatch() {
+        [50, 250, 700].forEach((ms) => setTimeout(patchAppLabels, ms));
     }
 
     function hideUserDropdownItems() {
@@ -152,21 +154,17 @@
             frappe.ready(() => {
                 patchBoot();
                 patchTitle();
-                patchAppLabels();
+                scheduleHomeLabelPatch();
             });
             if (frappe.router && frappe.router.on) {
                 frappe.router.on("change", () => {
-                    setTimeout(() => {
-                        patchTitle();
-                        patchAppLabels();
-                    }, 50);
+                    setTimeout(patchTitle, 50);
+                    scheduleHomeLabelPatch();
                 });
             }
             $(document).on("page-change", () => {
-                setTimeout(() => {
-                    patchTitle();
-                    patchAppLabels();
-                }, 50);
+                setTimeout(patchTitle, 50);
+                scheduleHomeLabelPatch();
             });
         }
     }
