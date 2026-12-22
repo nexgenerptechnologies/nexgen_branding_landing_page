@@ -3,9 +3,7 @@
    Compatible with Frappe v15 & v16
    ================================================================ */
 
-/* ── 1. Hide all Frappe / ERPNext logos ─────────────────────── */
-/* Navbar logo image that shows frappe/erpnext SVG */
-.navbar-brand img,
+/* ── 1. Hide default Frappe / ERPNext logos (respects Navbar Settings Application Logo) ── */
 .frappe-logo,
 .erpnext-logo,
 img[src*="frappe-logo"],
@@ -15,19 +13,6 @@ img[src*="erpnext_logo"],
 img[src*="/assets/frappe/images/frappe-logo"],
 img[src*="/assets/erpnext/images/erpnext-logo"] {
     display: none !important;
-}
-
-/* ── 2. NexGen logo — injected via JS data-uri or bg-image ─── */
-.navbar-brand::before {
-    content: "";
-    display: inline-block;
-    width: 120px;
-    height: 32px;
-    background-image: url("/assets/nexgen_branding/images/nexgen_logo.svg");
-    background-repeat: no-repeat;
-    background-size: contain;
-    background-position: left center;
-    vertical-align: middle;
 }
 
 /* ── 3. Hide "Powered by Frappe" footer ──────────────────────── */

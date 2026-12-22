@@ -56,8 +56,11 @@ def boot_session(bootinfo):
     """
     brand_title = _get_installed_app_brand()
 
+    # Respect Application Logo from Navbar Settings if already set; otherwise use LOGO_URL
+    effective_logo = getattr(bootinfo, "app_logo_url", None) or LOGO_URL
+
     # Core branding fields read by the Desk JS runtime
-    bootinfo.app_logo_url        = LOGO_URL
+    bootinfo.app_logo_url        = effective_logo
     bootinfo.app_name            = brand_title
     bootinfo.brand_html          = brand_title
     bootinfo.app_title           = brand_title
@@ -74,7 +77,7 @@ def boot_session(bootinfo):
             for key, brand in APP_BRAND_MAP.items():
                 if key in original_title or key in (app.get("name") or "").lower():
                     app["title"] = brand["title"]
-                    app["logo"]  = LOGO_URL
+                    app["logo"]  = effective_logo
 
     if hasattr(bootinfo, "sidebar_pages"):
         _patch_sidebar(bootinfo.sidebar_pages)
@@ -208,10 +211,16 @@ def get_workspace_query_condition(user):
     if not user or user == "Administrator":
         return ""
 
+    cache_key = f"nexgen_ws_query_cond:{user}"
+    cached = frappe.cache.get_value(cache_key)
+    if cached is not None:
+        return cached
+
     try:
         user_doc = frappe.get_doc("User", user)
         blocked_modules = [d.module for d in user_doc.get("block_modules", [])]
         if not blocked_modules:
+            frappe.cache.set_value(cache_key, "", expires_in_sec=60)
             return ""
 
         workspaces = frappe.get_all("Workspace", fields=["name", "module", "title"])
@@ -248,12 +257,12 @@ def get_workspace_query_condition(user):
                 blocked_names.append(w.name)
 
         if blocked_names:
-            # Format safely for SQL IN clause
-            safe_names = []
-            for n in blocked_names:
-                safe_n = str(n).replace("'", "''")
-                safe_names.append(f"'{safe_n}'")
-            return f"\	abWorkspace\.name NOT IN ({', '.join(safe_names)})"
+            safe_names = [f"'{str(n).replace(chr(39), chr(39)*2)}'" for n in blocked_names]
+            cond = f"`tabWorkspace`.name NOT IN ({', '.join(safe_names)})"
+            frappe.cache.set_value(cache_key, cond, expires_in_sec=60)
+            return cond
+
+        frappe.cache.set_value(cache_key, "", expires_in_sec=60)
 
     except Exception as e:
         frappe.log_error("NexGen Workspace Query Error", str(e))
